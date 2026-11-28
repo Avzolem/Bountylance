@@ -14,7 +14,7 @@ Ya cargado en https://bountylance.vercel.app:
 
 - Campaña **«¿Ya filtraron tus datos? Revísalo con Sabuezo»**, recompensa de $3,000.
 - **Andrés Aguilar** (TikTok de Sabuezo): 4,977 vistas, las cuatro reglas en verde con frases citadas del video.
-- **Mariana Tech** (clip de ejemplo de un tercero): 8,445 vistas, aprobado por tema, reglas sin verificar.
+- **Mariana Tech** (clip de ejemplo de un tercero): 8,445 vistas, aprobado por tema, reglas sin verificar, así que cuenta al 50 % y queda en segundo lugar.
 
 Para pegar en vivo durante la grabación (clip de ejemplo de un tercero): `https://www.youtube.com/shorts/BqYlGRpCRzQ`, con el nombre `Luis Seguro`.
 
@@ -33,7 +33,7 @@ Sabuezo (sabuezo.com) es una plataforma gratuita de ciberseguridad para PyMEs de
 | 3 | 0:20–0:28 | Ir a "Mis campañas" → abrir la campaña ya publicada | "Publico el bounty y los creadores suben sus clips." |
 | 4 | 0:28–0:42 | "Cambiar a creador" (entra como `Luis Seguro`) → abrir el bounty → pegar el enlace en vivo → "Enviar clip" → aparece con vistas y la revisión del agente | "Un creador pega su enlace. Leemos las vistas reales y el agente de la SI lee el clip y revisa cada regla." |
 | 5 | 0:42–0:52 | "Cambiar a negocio" → tablero → abrir la revisión de Andrés: las cuatro reglas en verde con sus frases → "Registrar pedido" dos veces | "Aquí el agente encontró en mi video que digo Sabuezo, que es gratis y que invito a entrar. Cada revisión que llega con mi código suma." |
-| 6 | 0:52–1:00 | El reparto moviéndose → "Cerrar campaña" | "El bounty se reparte solo: setenta por ciento por vistas y treinta por resultados. Bountylance: tu equipo de ventas ya existe." |
+| 6 | 0:52–1:00 | El reparto moviéndose → "Cerrar campaña" | "El bounty se reparte solo, y solo cobra completo quien cumple mis reglas: por eso mi clip va primero aunque tenga menos vistas. Bountylance: tu equipo de ventas ya existe." |
 
 ### Cuidados
 
