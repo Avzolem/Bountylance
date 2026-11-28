@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "demo:reset": "node --env-file=.env.local scripts/demo-reset.mjs",
-    "demo:sabuezo": "node --env-file=.env.local scripts/demo-sabuezo.mjs"
+    "demo:sabuezo": "node --env-file=.env.local scripts/demo-sabuezo.mjs",
+    "demo:clips": "node scripts/demo-clips.mjs"
   },
   "dependencies": {
     "mongodb": "^7.9.1",

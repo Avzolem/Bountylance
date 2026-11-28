@@ -6,6 +6,6 @@ export const maxDuration = 60;
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const body = await readJson(request);
-    return createSubmission((await params).id, body.creator, body.url, { agent: body.agent === true });
+    return createSubmission((await params).id, body.creator, body.url, { agent: body.agent !== false });
   });
 }

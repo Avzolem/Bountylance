@@ -178,7 +178,10 @@ export async function createSubmission(
   let steps: string[] = [];
   try {
     await spendSi();
-    const r = options.agent ? await reviewSubmission(campaign, stats) : await reviewSimple(campaign, stats);
+    // El agente es la revisión principal; si falla, se usa la revisión sencilla para no dejar el clip pendiente.
+    const r = options.agent
+      ? await reviewSubmission(campaign, stats).catch(() => reviewSimple(campaign, stats))
+      : await reviewSimple(campaign, stats);
     review = r.approved ? "aprobado" : "rechazado";
     reason = r.reason;
     checks = r.checks;
