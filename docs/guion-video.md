@@ -6,13 +6,40 @@ Regla de vocabulario: en voz y en pantalla solo se dice **Super Intelligence** o
 
 ## Demo con Sabuezo (recomendado)
 
-El clip del creador es un video real ya publicado: el de Sabuezo en TikTok. No hay que grabar un clip nuevo.
+El negocio es Sabuezo y el clip principal es el video real de Sabuezo en TikTok. No hay que grabar un clip nuevo.
 
-1. Corre `npm run demo:sabuezo` con la app local encendida (`npm run dev`) y `DEMO_URL=http://localhost:3000`, pasando el enlace del video. Se envía desde tu conexión en México porque TikTok solo sirve ese video dentro de México; los datos quedan en la misma base y se ven en la URL pública.
-2. Entra en https://bountylance.vercel.app como negocio con el nombre `Sabuezo`.
-3. En el tablero se ve el clip con sus vistas reales y la revisión del agente SI, que cita las frases del video para cada regla.
+### Estado listo para grabar
 
-En la URL pública no presiones "Actualizar vistas" con ese video: Vercel no puede leerlo desde Estados Unidos, conserva el último conteo y avisa que un clip no se pudo leer.
+Ya cargado en https://bountylance.vercel.app:
+
+- Campaña **«¿Ya filtraron tus datos? Revísalo con Sabuezo»**, recompensa de $3,000.
+- **Andrés Aguilar** (TikTok de Sabuezo): 4,977 vistas, las cuatro reglas en verde con frases citadas del video.
+- **Mariana Tech** (clip de ejemplo de un tercero): 8,445 vistas, aprobado por tema, reglas sin verificar.
+
+Para pegar en vivo durante la grabación (clip de ejemplo de un tercero): `https://www.youtube.com/shorts/BqYlGRpCRzQ`, con el nombre `Luis Seguro`.
+
+Texto para la toma de "Armar campaña con SI":
+
+```
+Sabuezo (sabuezo.com) es una plataforma gratuita de ciberseguridad para PyMEs de Latinoamérica. Escribes tu correo, número o contraseña y te dice si apareció en alguna filtración pública, sin registrarte. También tiene un bot de WhatsApp que detecta estafas.
+```
+
+### Tomas (1 minuto)
+
+| # | Tiempo | En pantalla | Voz |
+|---|---|---|---|
+| 1 | 0:00–0:08 | Portada | "Hice Sabuezo, una herramienta gratis de ciberseguridad. Como muchas PyMEs, no tengo vendedor ni presupuesto de agencia." |
+| 2 | 0:08–0:20 | Entrar como negocio `Sabuezo` → Nueva campaña → pegar el texto → "Armar campaña con SI" → aparece la propuesta (no publicar) | "En Bountylance describo mi producto y la Super Intelligence arma la campaña: brief, ideas para el clip, reglas y presupuesto." |
+| 3 | 0:20–0:28 | Ir a "Mis campañas" → abrir la campaña ya publicada | "Publico el bounty y los creadores suben sus clips." |
+| 4 | 0:28–0:42 | "Cambiar a creador" (entra como `Luis Seguro`) → abrir el bounty → pegar el enlace en vivo → "Enviar clip" → aparece con vistas y la revisión del agente | "Un creador pega su enlace. Leemos las vistas reales y el agente de la SI lee el clip y revisa cada regla." |
+| 5 | 0:42–0:52 | "Cambiar a negocio" → tablero → abrir la revisión de Andrés: las cuatro reglas en verde con sus frases → "Registrar pedido" dos veces | "Aquí el agente encontró en mi video que digo Sabuezo, que es gratis y que invito a entrar. Cada revisión que llega con mi código suma." |
+| 6 | 0:52–1:00 | El reparto moviéndose → "Cerrar campaña" | "El bounty se reparte solo: setenta por ciento por vistas y treinta por resultados. Bountylance: tu equipo de ventas ya existe." |
+
+### Cuidados
+
+- **No presiones "Actualizar vistas"** en este tablero: TikTok solo sirve el video de Sabuezo dentro de México y Vercel consulta desde Estados Unidos. Conserva el conteo, pero muestra un aviso.
+- **Si necesitas repetir desde cero:** con la app local encendida (`npm run dev`), corre `DEMO_URL=http://localhost:3000 npm run demo:sabuezo -- "Andrés Aguilar=https://www.tiktok.com/@avsolem/video/7643294791165332744"` y luego `npm run demo:clips -- "Mariana Tech=https://www.youtube.com/shorts/TWKvYnz6mL0"`. El primero se corre desde tu máquina para que tu video se lea desde México.
+- **La toma 2 no se publica:** si la publicas, aparece una segunda campaña de Sabuezo vacía en la lista.
 
 ## Kit del demo (alternativo)
 
