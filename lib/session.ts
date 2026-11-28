@@ -23,7 +23,25 @@ export function getSession(): Session {
 export function saveSession(role: Role, name: string) {
   write("bounty_role", role);
   write("bounty_name", name.trim());
+  // Se recuerda el nombre usado en cada rol para poder alternar con un clic.
+  write(`bounty_name_${role}`, name.trim());
   window.dispatchEvent(new Event("bounty-session"));
+}
+
+export const otherRole = (role: Role): Role => (role === "negocio" ? "creador" : "negocio");
+
+/** Nombre guardado para un rol, o "" si nunca se ha entrado con él. */
+export const savedName = (role: Role) => read(`bounty_name_${role}`);
+
+/** Cambia al otro rol si ya hay un nombre guardado para él. Devuelve el rol activo o null. */
+export function switchRole(): Role | null {
+  const current = getSession();
+  if (!current.role) return null;
+  const next = otherRole(current.role);
+  const name = savedName(next);
+  if (!name) return null;
+  saveSession(next, name);
+  return next;
 }
 
 /** Sesión simple guardada en cookies. `ready` es false hasta leerla en el navegador. */

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getSession, saveSession, type Role } from "@/lib/session";
+import { saveSession, savedName, type Role } from "@/lib/session";
 
 const COPY = {
   negocio: {
@@ -32,8 +32,8 @@ export default function EnterForm({ role }: { role: Role }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const s = getSession();
-    if (s.role === role && s.name) setName(s.name);
+    const saved = savedName(role);
+    if (saved) setName(saved);
   }, [role]);
 
   return (

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
-import { useSession } from "@/lib/session";
+import { otherRole, switchRole, useSession } from "@/lib/session";
 
 export default function Header() {
+  const router = useRouter();
   const { role, name, ready } = useSession();
   const home = role === "negocio" ? "/negocio" : role === "creador" ? "/creador" : "/";
 
@@ -20,9 +22,17 @@ export default function Header() {
             <span className={`h-2 w-2 rounded-full ${role === "negocio" ? "bg-pink" : "bg-blue"}`} aria-hidden />
             {name}
           </Link>
-          <Link href="/#entrar" className="text-sm font-semibold underline underline-offset-4">
-            Cambiar
-          </Link>
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => {
+              // Si ya entraste antes con el otro rol, cambia de inmediato; si no, te lleva a elegir nombre.
+              const next = switchRole();
+              router.push(next ? `/${next}` : "/#entrar");
+            }}
+          >
+            Cambiar a {otherRole(role)}
+          </button>
         </nav>
       ) : (
         <Link href="/#entrar" className="btn btn-small">
