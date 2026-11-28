@@ -11,12 +11,10 @@ export type JsonSchema = {
   additionalProperties: false;
 };
 
-/** Pide a la Super Intelligence una respuesta JSON con la forma del esquema dado. */
-export async function askSi<T extends Record<string, unknown>>(
-  schema: JsonSchema,
-  system: string,
-  user: string,
-): Promise<T> {
+type Reply = { stop_reason?: string; content?: { type: string; text?: string; [key: string]: unknown }[] };
+
+/** Una llamada a Claude por HTTP. `body` lleva system, messages y lo demás; aquí se agregan modelo y límites. */
+export async function callModel(body: Record<string, unknown>): Promise<Reply> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
     console.error("SI: falta ANTHROPIC_API_KEY");
@@ -28,16 +26,10 @@ export async function askSi<T extends Record<string, unknown>>(
     res = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 4000,
-        system,
-        messages: [{ role: "user", content: user }],
-        output_config: { effort: "low", format: { type: "json_schema", schema } },
-      }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 4000, ...body }),
       cache: "no-store",
       // Debe caber, junto con la lectura de vistas, en los 60 s que dura una ruta.
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(22_000),
     });
   } catch (error) {
     console.error("SI: sin respuesta", error);
@@ -51,8 +43,20 @@ export async function askSi<T extends Record<string, unknown>>(
     console.error(`SI: error ${res.status}`, (await res.text().catch(() => "")).slice(0, 500));
     throw new SiError();
   }
+  return (await res.json()) as Reply;
+}
 
-  const data = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
+/** Pide a la Super Intelligence una respuesta JSON con la forma del esquema dado. */
+export async function askSi<T extends Record<string, unknown>>(
+  schema: JsonSchema,
+  system: string,
+  user: string,
+): Promise<T> {
+  const data = await callModel({
+    system,
+    messages: [{ role: "user", content: user }],
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+  });
   if (data.stop_reason === "refusal") throw new SiError();
   const text = (data.content ?? [])
     .filter((block) => block.type === "text")

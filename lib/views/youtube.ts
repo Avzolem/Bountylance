@@ -28,6 +28,9 @@ function fromPlayer(html: string): ExtractedStats | null {
     description: jsonString(block, "shortDescription"),
     author: jsonString(block, "author"),
     thumbnail: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "",
+    subtitleUrl: "",
+    onScreenText: [],
+    duration: Number(jsonString(block, "lengthSeconds")) || 0,
   };
 }
 
@@ -41,13 +44,17 @@ function fromPageData(html: string): ExtractedStats | null {
   const overlay = html.match(
     /"playerOverlayVideoDetailsRenderer":\{"title":\{"simpleText":"((?:[^"\\]|\\.)*)"\},"subtitle":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/,
   );
+  const description = html.match(/"attributedDescription":\{"content":"((?:[^"\\]|\\.)*)"/);
   return {
     views: Number(views[1]),
     likes: 0,
     title: overlay ? decode(overlay[1]) : "",
-    description: "",
+    description: description ? decode(description[1]) : "",
     author: overlay ? decode(overlay[2]) : "",
     thumbnail: "",
+    subtitleUrl: "",
+    onScreenText: [],
+    duration: 0,
   };
 }
 

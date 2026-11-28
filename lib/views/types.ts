@@ -10,6 +10,12 @@ export type VideoStats = {
   description: string;
   author: string;
   thumbnail: string;
+  /** Dirección de los subtítulos del clip (WebVTT), o "" si la plataforma no los publica. */
+  subtitleUrl: string;
+  /** Textos que el creador puso sobre el video. */
+  onScreenText: string[];
+  /** Duración en segundos; 0 si la plataforma no la entregó. */
+  duration: number;
 };
 
 export type ExtractedStats = Omit<VideoStats, "platform" | "videoId" | "url">;

@@ -2,6 +2,13 @@ import { ExtractedStats, ViewsError } from "./types";
 
 const SCRIPT = /<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/;
 
+/** Prefiere subtítulos WebVTT en español; si no hay, cualquier WebVTT. */
+function pickSubtitles(subs: { LanguageCodeName?: string; Format?: string; Url?: string }[]): string {
+  const vtt = subs.filter((s) => s.Format === "webvtt" && s.Url);
+  const pick = vtt.find((s) => s.LanguageCodeName?.startsWith("spa")) ?? vtt[0];
+  return pick?.Url ?? "";
+}
+
 export function extractTiktok(html: string): ExtractedStats {
   const notFound = () =>
     new ViewsError("not_found", "No encontramos ese video en TikTok. Revisa que sea público.");
@@ -19,7 +26,8 @@ export function extractTiktok(html: string): ExtractedStats {
         desc?: string;
         stats?: { playCount?: number | string; diggCount?: number | string };
         author?: { uniqueId?: string };
-        video?: { cover?: string };
+        video?: { cover?: string; duration?: number; subtitleInfos?: { LanguageCodeName?: string; Format?: string; Url?: string }[] };
+        stickersOnItem?: { stickerText?: string[] }[];
       }
     | undefined;
   try {
@@ -38,5 +46,12 @@ export function extractTiktok(html: string): ExtractedStats {
     description: desc,
     author: String(item.author?.uniqueId ?? ""),
     thumbnail: String(item.video?.cover ?? ""),
+    duration: Number(item.video?.duration) || 0,
+    subtitleUrl: pickSubtitles(item.video?.subtitleInfos ?? []),
+    onScreenText: (item.stickersOnItem ?? [])
+      .flatMap((s) => s.stickerText ?? [])
+      .map((t) => String(t).trim())
+      .filter(Boolean)
+      .slice(0, 12),
   };
 }

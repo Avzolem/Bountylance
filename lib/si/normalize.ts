@@ -1,4 +1,4 @@
-import type { CampaignDraft, Review } from "../types";
+import type { CampaignDraft, CheckStatus, Review, RuleCheck } from "../types";
 
 export class SiError extends Error {
   constructor(message = "La Super Intelligence no pudo responder. Intenta de nuevo o llena los campos a mano.") {
@@ -37,5 +37,22 @@ export function normalizeReview(raw: unknown): Review {
   const reason =
     text(r.reason).slice(0, 140) ||
     (approved ? "Cumple con el brief de la campaña." : "No cumple con el brief de la campaña.");
-  return { approved, reason };
+  return { approved, reason, checks: normalizeChecks(r.checks) };
+}
+
+const STATUSES: CheckStatus[] = ["cumple", "no_cumple", "no_verificable"];
+
+function normalizeChecks(raw: unknown): RuleCheck[] {
+  if (!Array.isArray(raw)) return [];
+  const checks: RuleCheck[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const c = item as Record<string, unknown>;
+    const rule = text(c.rule).slice(0, 200);
+    if (!rule) continue;
+    const status = STATUSES.includes(c.status as CheckStatus) ? (c.status as CheckStatus) : "no_verificable";
+    checks.push({ rule, status, evidence: text(c.evidence).slice(0, 160) });
+    if (checks.length === 6) break;
+  }
+  return checks;
 }

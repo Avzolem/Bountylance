@@ -2,7 +2,7 @@ import { ObjectId, type Document, type WithId } from "mongodb";
 import { makeCoupon } from "./coupon";
 import { getDb } from "./db";
 import { computePayouts, type Payout } from "./payouts";
-import { reviewSubmission } from "./si";
+import { reviewSimple, reviewSubmission } from "./si";
 import { UserError, isOpen, validateSubmission } from "./submit";
 import type { Campaign, CampaignDraft, ReviewStatus, Submission } from "./types";
 import { fetchVideoStats, parseVideoUrl } from "./views";
@@ -158,7 +158,12 @@ export async function createCampaign(input: {
   return { ...doc, _id: res.insertedId.toString() };
 }
 
-export async function createSubmission(campaignId: string, creatorRaw: unknown, rawUrl: unknown): Promise<Submission> {
+export async function createSubmission(
+  campaignId: string,
+  creatorRaw: unknown,
+  rawUrl: unknown,
+  options: { agent?: boolean } = {},
+): Promise<Submission> {
   const creator = String(creatorRaw ?? "").trim().slice(0, 60);
   const campaign = await getCampaign(campaignId);
   const parsed = parseVideoUrl(String(rawUrl ?? ""));
@@ -169,11 +174,15 @@ export async function createSubmission(campaignId: string, creatorRaw: unknown, 
 
   let review: ReviewStatus = "pendiente";
   let reason = "La revisión de la SI quedó pendiente. Vuelve a enviar el enlace en un minuto para revisarlo de nuevo.";
+  let checks: Submission["checks"] = [];
+  let steps: string[] = [];
   try {
     await spendSi();
-    const r = await reviewSubmission(campaign, stats);
+    const r = options.agent ? await reviewSubmission(campaign, stats) : await reviewSimple(campaign, stats);
     review = r.approved ? "aprobado" : "rechazado";
     reason = r.reason;
+    checks = r.checks;
+    steps = r.steps;
   } catch {
     // La revisión queda pendiente; el envío no se pierde.
   }
@@ -192,6 +201,8 @@ export async function createSubmission(campaignId: string, creatorRaw: unknown, 
     thumbnail: stats.thumbnail,
     review,
     reason,
+    checks,
+    steps,
     coupon: makeCoupon(creator, campaignId),
     orders: 0,
     createdAt: now,

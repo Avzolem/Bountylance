@@ -55,6 +55,45 @@ function Thumb({ sub }: { sub: Submission }) {
   );
 }
 
+const CHECK = {
+  cumple: { mark: "✓", tone: "bg-mint text-white", label: "Cumple" },
+  no_cumple: { mark: "✕", tone: "bg-pink text-white", label: "No cumple" },
+  no_verificable: { mark: "?", tone: "bg-lila-deep", label: "No se puede verificar en el texto" },
+} as const;
+
+/** Qué leyó el agente de la SI y cómo quedó cada regla de la campaña. */
+function Evidence({ sub }: { sub: Submission }) {
+  const steps = sub.steps ?? [];
+  const checks = sub.checks ?? [];
+  if (steps.length === 0 && checks.length === 0) return null;
+  return (
+    <details className="mt-2 rounded-xl border-2 border-ink bg-lila px-3 py-2 text-sm" open={checks.length > 0}>
+      <summary className="cursor-pointer font-semibold">
+        Revisión del agente SI{steps.length > 0 ? `: ${steps.join(", ").toLowerCase()}` : ""}
+      </summary>
+      {checks.length > 0 && (
+        <ul className="mt-2 space-y-1.5">
+          {checks.map((c, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span
+                className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-ink text-xs font-bold ${CHECK[c.status].tone}`}
+                title={CHECK[c.status].label}
+              >
+                <span aria-hidden>{CHECK[c.status].mark}</span>
+                <span className="sr-only">{CHECK[c.status].label}:</span>
+              </span>
+              <span>
+                <span className="font-semibold">{c.rule}</span>
+                {c.evidence && <span className="text-ink-soft"> {c.evidence}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 export default function CampaignBoard({ role }: { role: Role }) {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -429,6 +468,7 @@ export default function CampaignBoard({ role }: { role: Role }) {
                       )}
                     </div>
                     {s.reason && <p className="mt-2 text-sm text-ink-soft">SI: {s.reason}</p>}
+                    <Evidence sub={s} />
                   </div>
                 </li>
               );

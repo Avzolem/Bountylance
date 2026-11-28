@@ -7,6 +7,7 @@ export * from "./types";
 export { parseVideoUrl } from "./parse-url";
 export { extractYoutube } from "./youtube";
 export { extractTiktok } from "./tiktok";
+export { fetchTranscript, parseVtt } from "./transcript";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
