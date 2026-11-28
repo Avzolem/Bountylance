@@ -98,6 +98,16 @@ describe("extractTiktok", () => {
     expect(codeOf(() => extractTiktok("<html></html>"))).toBe("not_found");
   });
 
+  test("video restringido por país lanza unsupported con un mensaje que lo explica", () => {
+    try {
+      extractTiktok(fixture("tiktok-restringido.html"));
+      throw new Error("debió fallar");
+    } catch (e) {
+      expect((e as ViewsError).code).toBe("unsupported");
+      expect((e as ViewsError).message).toContain("solo en algunos países");
+    }
+  });
+
   test("página de verificación de TikTok lanza fetch_failed, no not_found", () => {
     const waf = '<html><head><script id="slardar-config" type="application/json">{"slardarClient":"SlardarWAF"}</script></head></html>';
     expect(codeOf(() => extractTiktok(waf))).toBe("fetch_failed");

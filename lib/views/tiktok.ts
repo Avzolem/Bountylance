@@ -21,6 +21,7 @@ export function extractTiktok(html: string): ExtractedStats {
   }
   if (!m) throw notFound();
 
+  let restricted = false;
   let item:
     | {
         desc?: string;
@@ -31,9 +32,17 @@ export function extractTiktok(html: string): ExtractedStats {
       }
     | undefined;
   try {
-    item = JSON.parse(m[1])?.__DEFAULT_SCOPE__?.["webapp.video-detail"]?.itemInfo?.itemStruct;
+    const detail = JSON.parse(m[1])?.__DEFAULT_SCOPE__?.["webapp.video-detail"];
+    if (detail?.statusMsg === "cross_border_violation") restricted = true;
+    item = detail?.itemInfo?.itemStruct;
   } catch {
     throw notFound();
+  }
+  if (restricted) {
+    throw new ViewsError(
+      "unsupported",
+      "TikTok muestra este video solo en algunos países y no permite leer sus vistas desde nuestro servidor. Prueba con otro clip o con un YouTube Short.",
+    );
   }
   const views = Number(item?.stats?.playCount);
   if (!item || !Number.isFinite(views)) throw notFound();
