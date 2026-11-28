@@ -76,6 +76,13 @@ describe("extractYoutube", () => {
   test("HTML sin datos del video lanza not_found", () => {
     expect(codeOf(() => extractYoutube("<html></html>"))).toBe("not_found");
   });
+
+  test("lee vistas, título y autor cuando YouTube pide verificación y omite el bloque del reproductor", () => {
+    const s = extractYoutube(fixture("youtube-verificacion.html"));
+    expect(s.views).toBe(24973);
+    expect(s.title).toContain("Salsa Macha Casera Receta");
+    expect(s.author).toBe("Irma Raga");
+  });
 });
 
 describe("extractTiktok", () => {

@@ -40,6 +40,12 @@ async function readOnce(parsed: ReturnType<typeof parseVideoUrl>): Promise<Video
     if (e instanceof ViewsError) throw e;
     throw new ViewsError("fetch_failed", "No pudimos leer las vistas en este momento. Intenta de nuevo en un minuto.");
   }
-  const stats = parsed.platform === "youtube" ? extractYoutube(html) : extractTiktok(html);
-  return { ...parsed, ...stats };
+  if (parsed.platform === "tiktok") return { ...parsed, ...extractTiktok(html) };
+  const stats = extractYoutube(html);
+  return {
+    ...parsed,
+    ...stats,
+    title: stats.title || "Video de YouTube",
+    thumbnail: stats.thumbnail || `https://i.ytimg.com/vi/${parsed.videoId}/hqdefault.jpg`,
+  };
 }
