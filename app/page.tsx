@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: "El bounty se reparte solo",
-    text: "Cada creador tiene su cupón. Al cierre, el presupuesto se divide según vistas y pedidos, y la SI te propone la campaña de la próxima semana.",
+    text: "Cada creador tiene su cupón. El presupuesto se divide según vistas y pedidos, y solo cobra completo quien cumple tus reglas. Al cierre, la SI te propone la campaña de la próxima semana.",
   },
 ];
 

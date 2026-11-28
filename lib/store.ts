@@ -1,7 +1,7 @@
 import { ObjectId, type Document, type WithId } from "mongodb";
 import { makeCoupon } from "./coupon";
 import { getDb } from "./db";
-import { computePayouts, type Payout } from "./payouts";
+import { complianceOf, computePayouts, type Payout } from "./payouts";
 import { reviewSimple, reviewSubmission } from "./si";
 import { UserError, isOpen, validateSubmission } from "./submit";
 import type { Campaign, CampaignDraft, ReviewStatus, Submission } from "./types";
@@ -98,7 +98,13 @@ async function listSubmissions(campaignId: string): Promise<Submission[]> {
 const payoutsFor = (campaign: Campaign, subs: Submission[]) =>
   computePayouts(
     campaign.budget,
-    subs.map((s) => ({ id: s._id, views: s.views, orders: s.orders, approved: s.review === "aprobado" })),
+    subs.map((s) => ({
+      id: s._id,
+      views: s.views,
+      orders: s.orders,
+      approved: s.review === "aprobado",
+      compliance: complianceOf(s.checks),
+    })),
   );
 
 export async function getCampaignDetail(id: string): Promise<CampaignDetail> {

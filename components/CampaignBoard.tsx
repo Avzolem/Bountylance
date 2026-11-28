@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, count, money, timeLeft, views } from "@/lib/format";
+import { complianceOf } from "@/lib/payouts";
 import { useSession, type Role } from "@/lib/session";
 import type { CampaignDetail } from "@/lib/store";
 import type { Submission } from "@/lib/types";
@@ -91,6 +92,26 @@ function Evidence({ sub }: { sub: Submission }) {
         </ul>
       )}
     </details>
+  );
+}
+
+/** Cuánto cuenta el clip en el reparto según la verificación de reglas del agente. */
+function ComplianceChip({ value }: { value: number }) {
+  if (value === 0) {
+    return (
+      <span className="chip bg-pink text-white" title="El agente encontró una regla incumplida">
+        No cobra: incumple una regla
+      </span>
+    );
+  }
+  const pct = Math.round(value * 100);
+  return (
+    <span
+      className={`chip num ${pct === 100 ? "bg-mint text-white" : "bg-sun"}`}
+      title="Las vistas y los pedidos del clip cuentan multiplicados por este porcentaje"
+    >
+      Cuenta al {pct} %
+    </span>
   );
 }
 
@@ -214,6 +235,7 @@ export default function CampaignBoard({ role }: { role: Role }) {
             <p className="text-sm font-semibold text-ink-soft">Recompensa a repartir</p>
             <p className="money text-5xl sm:text-6xl">{money(c.budget)}</p>
             <p className="mt-1 text-sm text-ink-soft">70 % por vistas, 30 % por pedidos</p>
+            <p className="text-sm text-ink-soft">Cada clip cuenta según cuánto cumple las reglas</p>
           </div>
         </div>
 
@@ -443,6 +465,9 @@ export default function CampaignBoard({ role }: { role: Role }) {
 
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                       <span className="chip num">{views(s.views)} vistas</span>
+                      {s.review === "aprobado" && (s.checks?.length ?? 0) > 0 && (
+                        <ComplianceChip value={complianceOf(s.checks)} />
+                      )}
                       {s.review === "aprobado" && (
                         <>
                           <span className="chip num">

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { computePayouts } from "./payouts";
+import { complianceOf, computePayouts } from "./payouts";
 
 const sub = (id: string, views: number, orders: number, approved = true) => ({ id, views, orders, approved });
 const byId = (list: ReturnType<typeof computePayouts>, id: string) => list.find((p) => p.id === id)!;
@@ -48,5 +48,52 @@ describe("computePayouts", () => {
   test("presupuesto negativo o inválido se trata como 0", () => {
     expect(computePayouts(-50, [sub("A", 10, 0)])[0].total).toBe(0);
     expect(computePayouts(Number.NaN, [sub("A", 10, 0)])[0].total).toBe(0);
+  });
+});
+
+describe("reparto según cumplimiento de reglas", () => {
+  test("las vistas cuentan multiplicadas por el cumplimiento", () => {
+    const r = computePayouts(1000, [
+      { id: "A", views: 4977, orders: 0, approved: true, compliance: 1 },
+      { id: "M", views: 8445, orders: 0, approved: true, compliance: 0.5 },
+    ]);
+    expect(byId(r, "A").total).toBeGreaterThan(byId(r, "M").total);
+    expect(byId(r, "A").total).toBe(541);
+  });
+
+  test("cumplimiento 0 cobra 0 aunque tenga vistas y pedidos", () => {
+    const r = computePayouts(1000, [
+      { id: "A", views: 100, orders: 1, approved: true, compliance: 1 },
+      { id: "X", views: 9000, orders: 5, approved: true, compliance: 0 },
+    ]);
+    expect(byId(r, "X").total).toBe(0);
+    expect(byId(r, "A").total).toBe(1000);
+  });
+
+  test("sin cumplimiento indicado cuenta como completo", () => {
+    const r = computePayouts(1000, [sub("A", 3000, 0), sub("B", 1000, 0)]);
+    expect(byId(r, "A").total).toBe(750);
+  });
+});
+
+describe("complianceOf", () => {
+  const check = (status: "cumple" | "no_cumple" | "no_verificable") => ({ rule: "r", status, evidence: "" });
+
+  test("todas cumplidas valen 1", () => {
+    expect(complianceOf([check("cumple"), check("cumple")])).toBe(1);
+  });
+
+  test("las no verificables valen la mitad", () => {
+    expect(complianceOf([check("no_verificable"), check("no_verificable")])).toBe(0.5);
+    expect(complianceOf([check("cumple"), check("no_verificable")])).toBe(0.75);
+  });
+
+  test("una regla incumplida deja el clip en 0", () => {
+    expect(complianceOf([check("cumple"), check("no_cumple"), check("cumple")])).toBe(0);
+  });
+
+  test("sin verificaciones cuenta como completo", () => {
+    expect(complianceOf([])).toBe(1);
+    expect(complianceOf(undefined)).toBe(1);
   });
 });
