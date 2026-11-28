@@ -32,6 +32,37 @@ const CAMPAIGN = {
   },
 };
 
+// Segundo ejemplo: un periódico digital con tres Shorts de su canal, enviados por un mismo creador.
+const SECOND = {
+  business: "Bajo la Premier",
+  product:
+    "Bajo la Premier (bajolapremier.com) es un periódico digital en español del fútbol de ascenso inglés: Championship, League One, League Two y National League. Publica noticias, tablas, calendario, goleadores e historias de clubes como Leicester City, AFC Wimbledon o MK Dons.",
+  draft: {
+    title: "Reto Bajo la Premier: el fútbol inglés oculto",
+    brief:
+      "Muestra en pantalla bajolapremier.com y su canal de YouTube mientras cuentas una historia sorprendente del ascenso inglés, como el origen de AFC Wimbledon y MK Dons o el salto de Leicester City. Háblale a los aficionados latinoamericanos que solo siguen la Premier League y cierra invitándolos a entrar al sitio con tu cupón.",
+    hooks: [
+      "¿Sabías que hay un club inglés que fue robado y sus aficionados lo refundaron?",
+      "Si solo ves la Premier, te estás perdiendo el fútbol más loco de Inglaterra",
+      "Este equipo pasó de la cuarta división a campeón de Premier en pocos años",
+    ],
+    rules: [
+      "Menciona en voz alta «Bajo la Premier» y bajolapremier.com",
+      "Muestra el sitio o el canal de YouTube en pantalla",
+      "Di tu cupón de creador en voz alta o ponlo en la descripción",
+      "Duración máxima de 60 segundos",
+    ],
+    budget: 2000,
+    days: 7,
+  },
+  creator: "Rodrigo Ascenso",
+  clips: [
+    "https://www.youtube.com/shorts/hoVq527z4c8",
+    "https://www.youtube.com/shorts/GRAKpcYldEM",
+    "https://www.youtube.com/shorts/iRmkR0pHVGI",
+  ],
+};
+
 const DEFAULT_CREATORS = ["Andrés Aguilar", "Creador invitado", "Tercer creador"];
 
 async function api(path, body) {
@@ -74,6 +105,17 @@ for (const [i, arg] of clips.entries()) {
     for (const c of s.checks ?? []) console.log(`  [${c.status}] ${c.rule}: ${c.evidence}`);
   } catch (error) {
     console.log(`\n${creator}: no se pudo enviar (${error.message})`);
+  }
+}
+
+const second = await api("/api/campaigns", { business: SECOND.business, product: SECOND.product, draft: SECOND.draft });
+console.log(`\nCampaña de ${SECOND.business} creada: ${second.title}`);
+for (const url of SECOND.clips) {
+  try {
+    const s = await api(`/api/campaigns/${second._id}/submissions`, { creator: SECOND.creator, url, agent: true });
+    console.log(`  ${SECOND.creator}: ${s.views.toLocaleString("es-MX")} vistas, ${s.review}`);
+  } catch (error) {
+    console.log(`  ${url}: no se pudo enviar (${error.message})`);
   }
 }
 
