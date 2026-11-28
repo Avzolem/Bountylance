@@ -4,7 +4,17 @@ URL del demo: https://bountylance.vercel.app
 
 Regla de vocabulario: en voz y en pantalla solo se dice **Super Intelligence** o **SI**.
 
-## Kit del demo
+## Demo con Sabuezo (recomendado)
+
+El clip del creador es un video real ya publicado: el de Sabuezo en TikTok. No hay que grabar un clip nuevo.
+
+1. Corre `npm run demo:sabuezo` con la app local encendida (`npm run dev`) y `DEMO_URL=http://localhost:3000`, pasando el enlace del video. Se envía desde tu conexión en México porque TikTok solo sirve ese video dentro de México; los datos quedan en la misma base y se ven en la URL pública.
+2. Entra en https://bountylance.vercel.app como negocio con el nombre `Sabuezo`.
+3. En el tablero se ve el clip con sus vistas reales y la revisión del agente SI, que cita las frases del video para cada regla.
+
+En la URL pública no presiones "Actualizar vistas" con ese video: Vercel no puede leerlo desde Estados Unidos, conserva el último conteo y avisa que un clip no se pudo leer.
+
+## Kit del demo (alternativo)
 
 Todo lo que se pega durante la grabación. Los enlaces están verificados en producción: se leen sus vistas y la SI los aprueba para una campaña de salsa macha.
 
