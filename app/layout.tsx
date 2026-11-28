@@ -7,6 +7,16 @@ const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-br
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bountylance.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "Bountylance",
+    locale: "es_MX",
+    title: "Bountylance: bounties para clips que venden por tu negocio",
+    description:
+      "Publica un bounty, la Super Intelligence arma tu campaña y creadores freelance suben Shorts y TikToks. Pagas según vistas reales y pedidos.",
+  },
+  twitter: { card: "summary_large_image" },
   title: "Bountylance: bounties para clips que venden por tu negocio",
   description:
     "Publica un bounty, la Super Intelligence arma tu campaña y creadores freelance suben Shorts y TikToks. Pagas según vistas reales y pedidos.",
