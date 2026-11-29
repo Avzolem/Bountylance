@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { handle, readJson } from "@/lib/http";
 import { generateCampaign } from "@/lib/si";
 import { spendSi } from "@/lib/store";
@@ -7,6 +8,7 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   return handle(async () => {
+    await requireUser(request);
     const body = await readJson(request);
     const product = String(body.product ?? "").trim();
     if (product.length < 15) {

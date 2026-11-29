@@ -18,6 +18,6 @@ await db.collection("usage").deleteMany({});
 await client.close();
 console.log(`Borrado: ${campaigns.deletedCount} campañas y ${submissions.deletedCount} clips.`);
 
-const res = await fetch(`${SITE}/api/seed`, { method: "POST" });
+const res = await fetch(`${SITE}/api/seed`, { method: "POST", headers: { "x-demo-key": process.env.DEMO_KEY ?? "" } });
 const body = await res.json().catch(() => ({}));
 console.log(res.ok ? `Listo: ${body.created} campañas de ejemplo cargadas en ${SITE}.` : `No se pudo sembrar: ${res.status}`);

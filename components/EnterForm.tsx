@@ -1,6 +1,8 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import SignInFirst from "@/components/SignInFirst";
 import { useEffect, useState } from "react";
 import { saveSession, savedName, type Role } from "@/lib/session";
 
@@ -30,24 +32,36 @@ export default function EnterForm({ role }: { role: Role }) {
   const copy = COPY[role];
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const { isSignedIn, user } = useUser();
 
   useEffect(() => {
     const saved = savedName(role);
-    if (saved) setName(saved);
-  }, [role]);
+    // El creador usa por defecto el nombre de su cuenta; el negocio escribe el de su negocio.
+    const fromAccount =
+      role === "creador" ? user?.fullName || user?.username || "" : "";
+    setName((current) => current || saved || fromAccount);
+  }, [role, user]);
 
   return (
     <form
       className="sticker flex flex-col gap-3 p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim()) return setError(role === "negocio" ? "Escribe el nombre de tu negocio." : "Escribe tu nombre.");
+        if (!name.trim())
+          return setError(
+            role === "negocio"
+              ? "Escribe el nombre de tu negocio."
+              : "Escribe tu nombre.",
+          );
         saveSession(role, name);
         router.push(`/${role}`);
       }}
     >
       <h3 className="flex items-center gap-2 text-2xl font-bold">
-        <span className={`h-3 w-3 rounded-full border-2 border-ink ${copy.dot}`} aria-hidden />
+        <span
+          className={`h-3 w-3 rounded-full border-2 border-ink ${copy.dot}`}
+          aria-hidden
+        />
         {copy.title}
       </h3>
       <p className="text-ink-soft">{copy.text}</p>
@@ -70,14 +84,25 @@ export default function EnterForm({ role }: { role: Role }) {
           aria-describedby={error ? `err-${role}` : undefined}
         />
         {error && (
-          <p id={`err-${role}`} className="mt-1 text-sm font-semibold text-pink" role="alert">
+          <p
+            id={`err-${role}`}
+            className="mt-1 text-sm font-semibold text-pink"
+            role="alert"
+          >
             {error}
           </p>
         )}
       </div>
-      <button className={`btn ${copy.tone} mt-1`} type="submit">
-        {copy.button}
-      </button>
+      {isSignedIn ? (
+        <button className={`btn ${copy.tone} mt-1`} type="submit">
+          {copy.button}
+        </button>
+      ) : (
+        <SignInFirst
+          label={`Inicia sesión y ${copy.button.toLowerCase()}`}
+          className={`btn ${copy.tone} mt-1`}
+        />
+      )}
     </form>
   );
 }

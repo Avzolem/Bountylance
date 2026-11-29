@@ -1,15 +1,31 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
+import SignInFirst from "@/components/SignInFirst";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, money } from "@/lib/format";
 import { saveSession, useSession } from "@/lib/session";
 import type { Campaign, CampaignDraft } from "@/lib/types";
 
-type Form = { title: string; brief: string; hooks: string[]; rules: string; budget: string; days: string };
+type Form = {
+  title: string;
+  brief: string;
+  hooks: string[];
+  rules: string;
+  budget: string;
+  days: string;
+};
 
-const EMPTY: Form = { title: "", brief: "", hooks: ["", "", ""], rules: "", budget: "1500", days: "7" };
+const EMPTY: Form = {
+  title: "",
+  brief: "",
+  hooks: ["", "", ""],
+  rules: "",
+  budget: "1500",
+  days: "7",
+};
 
 const toForm = (d: CampaignDraft): Form => ({
   title: d.title,
@@ -24,6 +40,7 @@ export default function NewCampaign() {
   const router = useRouter();
   const from = useSearchParams().get("desde");
   const session = useSession();
+  const { isSignedIn } = useUser();
   const [business, setBusiness] = useState("");
   const [product, setProduct] = useState("");
   const [form, setForm] = useState<Form | null>(null);
@@ -44,7 +61,10 @@ export default function NewCampaign() {
     if (!from || started.current) return;
     started.current = true;
     setBusy("next");
-    api<{ draft: CampaignDraft; product: string; business: string }>(`/api/campaigns/${from}/next`, {})
+    api<{ draft: CampaignDraft; product: string; business: string }>(
+      `/api/campaigns/${from}/next`,
+      {},
+    )
       .then((r) => {
         setProduct(r.product);
         setBusiness(r.business);
@@ -55,7 +75,9 @@ export default function NewCampaign() {
         // Sin propuesta de la SI, se deja el formulario listo para llenarlo a mano.
         setError(`${e.message} Puedes llenar la campaña a mano aquí abajo.`);
         try {
-          const d = await api<{ campaign: { product: string; business: string } }>(`/api/campaigns/${from}`);
+          const d = await api<{
+            campaign: { product: string; business: string };
+          }>(`/api/campaigns/${from}`);
           setProduct(d.campaign.product);
           setBusiness(d.campaign.business);
         } catch {
@@ -71,7 +93,9 @@ export default function NewCampaign() {
     setBusy("draft");
     setError("");
     try {
-      setForm(toForm(await api<CampaignDraft>("/api/campaigns/draft", { product })));
+      setForm(
+        toForm(await api<CampaignDraft>("/api/campaigns/draft", { product })),
+      );
       setFromSi(true);
     } catch (err) {
       setError((err as Error).message);
@@ -106,12 +130,16 @@ export default function NewCampaign() {
     }
   };
 
-  const set = (patch: Partial<Form>) => setForm((f) => (f ? { ...f, ...patch } : f));
+  const set = (patch: Partial<Form>) =>
+    setForm((f) => (f ? { ...f, ...patch } : f));
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pt-6">
       <div>
-        <Link href="/negocio" className="text-sm font-semibold underline underline-offset-4">
+        <Link
+          href="/negocio"
+          className="text-sm font-semibold underline underline-offset-4"
+        >
           Mis campañas
         </Link>
         <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
@@ -120,8 +148,12 @@ export default function NewCampaign() {
       </div>
 
       {busy === "next" && (
-        <p className="sticker flex items-center gap-3 p-6 text-lg font-semibold" role="status">
-          <span className="spinner" aria-hidden /> La SI está revisando los resultados de la semana pasada
+        <p
+          className="sticker flex items-center gap-3 p-6 text-lg font-semibold"
+          role="status"
+        >
+          <span className="spinner" aria-hidden /> La SI está revisando los
+          resultados de la semana pasada
         </p>
       )}
 
@@ -154,22 +186,36 @@ export default function NewCampaign() {
               placeholder="Vendo galletas de avena sin azúcar hechas en casa en Monterrey. Caja de 12 a $150, pedidos por WhatsApp, entrego los sábados."
               required
             />
-            <p className="mt-1 text-sm text-ink-soft">Incluye producto, precio, a quién le vendes y cómo te piden.</p>
+            <p className="mt-1 text-sm text-ink-soft">
+              Incluye producto, precio, a quién le vendes y cómo te piden.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button className="btn btn-pink" disabled={!!busy}>
-              {busy === "draft" ? (
-                <>
-                  <span className="spinner" aria-hidden /> La SI está armando tu campaña
-                </>
-              ) : form ? (
-                "Volver a armar con SI"
-              ) : (
-                "Armar campaña con SI"
-              )}
-            </button>
+            {!isSignedIn ? (
+              <SignInFirst
+                label="Inicia sesión para armar tu campaña"
+                className="btn btn-pink"
+              />
+            ) : (
+              <button className="btn btn-pink" disabled={!!busy}>
+                {busy === "draft" ? (
+                  <>
+                    <span className="spinner" aria-hidden /> La SI está armando
+                    tu campaña
+                  </>
+                ) : form ? (
+                  "Volver a armar con SI"
+                ) : (
+                  "Armar campaña con SI"
+                )}
+              </button>
+            )}
             {!form && (
-              <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => setForm(EMPTY)}>
+              <button
+                type="button"
+                className="text-sm font-semibold underline underline-offset-4"
+                onClick={() => setForm(EMPTY)}
+              >
                 Prefiero llenarla a mano
               </button>
             )}
@@ -178,7 +224,10 @@ export default function NewCampaign() {
       )}
 
       {error && (
-        <p className="sticker-flat border-pink p-4 font-semibold text-pink" role="alert">
+        <p
+          className="sticker-flat border-pink p-4 font-semibold text-pink"
+          role="alert"
+        >
           {error}
         </p>
       )}
@@ -187,19 +236,35 @@ export default function NewCampaign() {
         <form onSubmit={publish} className="ticket">
           <div className="space-y-4 p-5 sm:p-7">
             {fromSi && (
-              <p className="chip bg-sun">Propuesta de la Super Intelligence. Cambia lo que quieras.</p>
+              <p className="chip bg-sun">
+                Propuesta de la Super Intelligence. Cambia lo que quieras.
+              </p>
             )}
             <div>
               <label className="label" htmlFor="title">
                 Título del reto
               </label>
-              <input id="title" className="field font-display text-xl font-bold" value={form.title} maxLength={80} onChange={(e) => set({ title: e.target.value })} required />
+              <input
+                id="title"
+                className="field font-display text-xl font-bold"
+                value={form.title}
+                maxLength={80}
+                onChange={(e) => set({ title: e.target.value })}
+                required
+              />
             </div>
             <div>
               <label className="label" htmlFor="brief">
                 Brief para los creadores
               </label>
-              <textarea id="brief" className="field min-h-28" value={form.brief} maxLength={1200} onChange={(e) => set({ brief: e.target.value })} required />
+              <textarea
+                id="brief"
+                className="field min-h-28"
+                value={form.brief}
+                maxLength={1200}
+                onChange={(e) => set({ brief: e.target.value })}
+                required
+              />
             </div>
             <fieldset>
               <legend className="label">Ideas para abrir el clip</legend>
@@ -211,7 +276,13 @@ export default function NewCampaign() {
                     aria-label={`Idea ${i + 1}`}
                     value={h}
                     maxLength={140}
-                    onChange={(e) => set({ hooks: form.hooks.map((x, j) => (j === i ? e.target.value : x)) })}
+                    onChange={(e) =>
+                      set({
+                        hooks: form.hooks.map((x, j) =>
+                          j === i ? e.target.value : x,
+                        ),
+                      })
+                    }
                   />
                 ))}
               </div>
@@ -220,7 +291,12 @@ export default function NewCampaign() {
               <label className="label" htmlFor="rules">
                 Reglas, una por línea
               </label>
-              <textarea id="rules" className="field min-h-28" value={form.rules} onChange={(e) => set({ rules: e.target.value })} />
+              <textarea
+                id="rules"
+                className="field min-h-28"
+                value={form.rules}
+                onChange={(e) => set({ rules: e.target.value })}
+              />
             </div>
           </div>
 
@@ -229,13 +305,32 @@ export default function NewCampaign() {
               <label className="label" htmlFor="budget">
                 Bounty en pesos
               </label>
-              <input id="budget" className="field money text-2xl" type="number" min={100} max={100000} step={50} value={form.budget} onChange={(e) => set({ budget: e.target.value })} required />
+              <input
+                id="budget"
+                className="field money text-2xl"
+                type="number"
+                min={100}
+                max={100000}
+                step={50}
+                value={form.budget}
+                onChange={(e) => set({ budget: e.target.value })}
+                required
+              />
             </div>
             <div>
               <label className="label" htmlFor="days">
                 Días que dura
               </label>
-              <input id="days" className="field money text-2xl" type="number" min={1} max={30} value={form.days} onChange={(e) => set({ days: e.target.value })} required />
+              <input
+                id="days"
+                className="field money text-2xl"
+                type="number"
+                min={1}
+                max={30}
+                value={form.days}
+                onChange={(e) => set({ days: e.target.value })}
+                required
+              />
             </div>
             <button className="btn btn-ink" disabled={!!busy}>
               {busy === "publish" ? (

@@ -1,6 +1,8 @@
 "use client";
 
+import { Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import SignInFirst from "@/components/SignInFirst";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import { otherRole, switchRole, useSession } from "@/lib/session";
@@ -22,10 +24,7 @@ export default function Header() {
       </Link>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <Link
-          href="/bounties"
-          className="btn btn-sun btn-small"
-        >
+        <Link href="/bounties" className="btn btn-sun btn-small">
           Bounties
         </Link>
         {ready && role && name ? (
@@ -50,14 +49,24 @@ export default function Header() {
               }}
             >
               <span className="sm:hidden">Cambiar</span>
-            <span className="hidden sm:inline">Cambiar a {otherRole(role)}</span>
+              <span className="hidden sm:inline">
+                Cambiar a {otherRole(role)}
+              </span>
             </button>
           </nav>
         ) : (
-          <Link href="/#entrar" className="btn btn-small">
-            Entrar
-          </Link>
+          <Show when="signed-in">
+            <Link href="/#entrar" className="btn btn-small">
+              Elegir rol
+            </Link>
+          </Show>
         )}
+        <Show when="signed-out">
+          <SignInFirst label="Entrar" className="btn btn-small" />
+        </Show>
+        <Show when="signed-in">
+          <UserButton />
+        </Show>
       </div>
     </header>
   );

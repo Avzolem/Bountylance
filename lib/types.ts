@@ -31,6 +31,8 @@ export type Campaign = {
   closesAt: string;
   createdAt: string;
   status: CampaignStatus;
+  /** Usuario de Clerk que publicó la campaña. Ausente en las campañas de ejemplo. */
+  ownerId?: string;
   finalPayouts?: Payout[];
 };
 

@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import { esMX } from "@clerk/localizations";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import Header from "@/components/Header";
@@ -26,8 +28,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es-MX" className={`${bricolage.variable} ${instrument.variable}`}>
       <body className="antialiased">
-        <Header />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
+        <ClerkProvider localization={esMX}>
+          <Header />
+          <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
+        </ClerkProvider>
       </body>
     </html>
   );

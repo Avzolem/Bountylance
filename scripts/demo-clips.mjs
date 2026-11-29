@@ -27,7 +27,7 @@ for (const [i, arg] of clips.entries()) {
   const [creator, url] = arg.includes("=") ? arg.split(/=(.+)/) : [`Creador ${i + 1}`, arg];
   const r = await fetch(`${SITE}/api/campaigns/${campaign._id}/submissions`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-demo-key": process.env.DEMO_KEY ?? "" },
     body: JSON.stringify({ creator, url }),
   });
   const s = await r.json().catch(() => ({}));

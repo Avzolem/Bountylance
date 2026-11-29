@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { handle, readJson } from "@/lib/http";
 import { createCampaign, listCampaigns } from "@/lib/store";
 
@@ -7,5 +8,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return handle(async () => createCampaign(await readJson(request)));
+  return handle(async () => {
+    const userId = await requireUser(request);
+    return createCampaign({ ...(await readJson(request)), ownerId: userId });
+  });
 }

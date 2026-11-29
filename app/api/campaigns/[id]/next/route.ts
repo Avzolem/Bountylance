@@ -1,13 +1,16 @@
+import { requireUser } from "@/lib/auth";
 import { handle } from "@/lib/http";
 import { generateNextCampaign } from "@/lib/si";
-import { getCampaignDetail, spendSi } from "@/lib/store";
+import { assertOwner, getCampaignDetail, spendSi } from "@/lib/store";
 import { UserError } from "@/lib/submit";
 
 export const maxDuration = 60;
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
+    const userId = await requireUser(request);
     const { campaign, submissions } = await getCampaignDetail((await params).id);
+    assertOwner(campaign, userId);
     if (campaign.status !== "cerrada") {
       throw new UserError("Cierra la campaña antes de generar la de la próxima semana.");
     }

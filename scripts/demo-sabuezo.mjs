@@ -68,7 +68,7 @@ const DEFAULT_CREATORS = ["Andrés Aguilar", "Creador invitado", "Tercer creador
 async function api(path, body) {
   const res = await fetch(`${SITE}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-demo-key": process.env.DEMO_KEY ?? "" },
     body: JSON.stringify(body ?? {}),
   });
   const data = await res.json().catch(() => ({}));

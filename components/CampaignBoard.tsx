@@ -1,7 +1,9 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
+import SignInFirst from "@/components/SignInFirst";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, count, money, timeLeft, views } from "@/lib/format";
@@ -43,13 +45,25 @@ function Thumb({ sub }: { sub: Submission }) {
           onError={() => setBroken(true)}
         />
       ) : (
-        <span className="grid h-full w-full place-items-center font-display text-2xl font-extrabold text-white" aria-hidden>
+        <span
+          className="grid h-full w-full place-items-center font-display text-2xl font-extrabold text-white"
+          aria-hidden
+        >
           ▶
         </span>
       )}
-      <span className="absolute left-1 top-1 h-2.5 w-2.5 rounded-tl border-l-2 border-t-2 border-white" aria-hidden />
-      <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-tr border-r-2 border-t-2 border-white" aria-hidden />
-      <span className="absolute inset-x-1.5 bottom-1.5 h-1 overflow-hidden rounded-full bg-white/40" aria-hidden>
+      <span
+        className="absolute left-1 top-1 h-2.5 w-2.5 rounded-tl border-l-2 border-t-2 border-white"
+        aria-hidden
+      />
+      <span
+        className="absolute right-1 top-1 h-2.5 w-2.5 rounded-tr border-r-2 border-t-2 border-white"
+        aria-hidden
+      />
+      <span
+        className="absolute inset-x-1.5 bottom-1.5 h-1 overflow-hidden rounded-full bg-white/40"
+        aria-hidden
+      >
         <span className="block h-full w-2/3 rounded-full bg-white" />
       </span>
     </a>
@@ -59,7 +73,11 @@ function Thumb({ sub }: { sub: Submission }) {
 const CHECK = {
   cumple: { mark: "✓", tone: "bg-mint text-white", label: "Cumple" },
   no_cumple: { mark: "✕", tone: "bg-pink text-white", label: "No cumple" },
-  no_verificable: { mark: "?", tone: "bg-lila-deep", label: "No se puede verificar en el texto" },
+  no_verificable: {
+    mark: "?",
+    tone: "bg-lila-deep",
+    label: "No se puede verificar en el texto",
+  },
 } as const;
 
 /** Qué leyó el agente de la SI y cómo quedó cada regla de la campaña. */
@@ -68,9 +86,13 @@ function Evidence({ sub }: { sub: Submission }) {
   const checks = sub.checks ?? [];
   if (steps.length === 0 && checks.length === 0) return null;
   return (
-    <details className="mt-2 rounded-xl border-2 border-ink bg-lila px-3 py-2 text-sm" open={checks.length > 0}>
+    <details
+      className="mt-2 rounded-xl border-2 border-ink bg-lila px-3 py-2 text-sm"
+      open={checks.length > 0}
+    >
       <summary className="cursor-pointer font-semibold">
-        Revisión del agente SI{steps.length > 0 ? `: ${steps.join(", ").toLowerCase()}` : ""}
+        Revisión del agente SI
+        {steps.length > 0 ? `: ${steps.join(", ").toLowerCase()}` : ""}
       </summary>
       {checks.length > 0 && (
         <ul className="mt-2 space-y-1.5">
@@ -85,7 +107,9 @@ function Evidence({ sub }: { sub: Submission }) {
               </span>
               <span>
                 <span className="font-semibold">{c.rule}</span>
-                {c.evidence && <span className="text-ink-soft"> {c.evidence}</span>}
+                {c.evidence && (
+                  <span className="text-ink-soft"> {c.evidence}</span>
+                )}
               </span>
             </li>
           ))}
@@ -99,7 +123,10 @@ function Evidence({ sub }: { sub: Submission }) {
 function ComplianceChip({ value }: { value: number }) {
   if (value === 0) {
     return (
-      <span className="chip bg-pink text-white" title="El agente encontró una regla incumplida">
+      <span
+        className="chip bg-pink text-white"
+        title="El agente encontró una regla incumplida"
+      >
         No cobra: incumple una regla
       </span>
     );
@@ -119,10 +146,14 @@ export default function CampaignBoard({ role }: { role: Role }) {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const session = useSession();
+  const { isSignedIn } = useUser();
   const [data, setData] = useState<CampaignDetail | null>(null);
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState("");
-  const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    kind: "ok" | "error";
+    text: string;
+  } | null>(null);
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState("");
 
@@ -136,7 +167,11 @@ export default function CampaignBoard({ role }: { role: Role }) {
       setLoadError("");
     } catch (e) {
       // Si el tablero ya estaba en pantalla, se conserva y solo se avisa.
-      if (loaded.current) setNotice({ kind: "error", text: "No pudimos actualizar el tablero. Recarga la página." });
+      if (loaded.current)
+        setNotice({
+          kind: "error",
+          text: "No pudimos actualizar el tablero. Recarga la página.",
+        });
       else setLoadError((e as Error).message);
     }
   }, [id]);
@@ -146,7 +181,10 @@ export default function CampaignBoard({ role }: { role: Role }) {
       await navigator.clipboard.writeText(text);
       setCopied(key);
     } catch {
-      setNotice({ kind: "error", text: `No se pudo copiar. Cópialo a mano: ${text}` });
+      setNotice({
+        kind: "error",
+        text: `No se pudo copiar. Cópialo a mano: ${text}`,
+      });
     }
   };
 
@@ -193,21 +231,33 @@ export default function CampaignBoard({ role }: { role: Role }) {
   }
 
   const { campaign: c, payouts, totals } = data;
-  const payoutOf = (sid: string) => payouts.find((p) => p.id === sid)?.total ?? 0;
+  const payoutOf = (sid: string) =>
+    payouts.find((p) => p.id === sid)?.total ?? 0;
   const order = { aprobado: 0, pendiente: 1, rechazado: 2 } as const;
   const submissions = [...data.submissions].sort(
-    (a, b) => order[a.review] - order[b.review] || payoutOf(b._id) - payoutOf(a._id) || b.views - a.views,
+    (a, b) =>
+      order[a.review] - order[b.review] ||
+      payoutOf(b._id) - payoutOf(a._id) ||
+      b.views - a.views,
   );
   const closed = c.status === "cerrada";
-  const mine = (s: Submission) => role === "creador" && s.creator.toLowerCase() === session.name.toLowerCase();
-  const myApproved = submissions.filter((s) => mine(s) && s.review === "aprobado");
+  const mine = (s: Submission) =>
+    role === "creador" &&
+    s.creator.toLowerCase() === session.name.toLowerCase();
+  const myApproved = submissions.filter(
+    (s) => mine(s) && s.review === "aprobado",
+  );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     run("submit", async () => {
-      const s = await api<Submission>(`/api/campaigns/${id}/submissions`, { creator: session.name, url });
+      const s = await api<Submission>(`/api/campaigns/${id}/submissions`, {
+        creator: session.name,
+        url,
+      });
       setUrl("");
-      if (s.review === "aprobado") return `Tu clip ya participa con ${views(s.views)} vistas. Tu cupón es ${s.coupon}.`;
+      if (s.review === "aprobado")
+        return `Tu clip ya participa con ${views(s.views)} vistas. Tu cupón es ${s.coupon}.`;
       if (s.review === "pendiente") return s.reason;
       throw new Error(`La SI no aprobó tu clip: ${s.reason}`);
     });
@@ -215,7 +265,10 @@ export default function CampaignBoard({ role }: { role: Role }) {
 
   return (
     <div className="space-y-8 pt-6">
-      <Link href={`/${role}`} className="text-sm font-semibold underline underline-offset-4">
+      <Link
+        href={`/${role}`}
+        className="text-sm font-semibold underline underline-offset-4"
+      >
         {role === "negocio" ? "Mis campañas" : "Todos los bounties"}
       </Link>
 
@@ -223,19 +276,31 @@ export default function CampaignBoard({ role }: { role: Role }) {
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto]">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-ink-soft">{c.business}</span>
-              <span className={`chip ${closed ? "bg-lila-deep" : c.open ? "bg-sun" : "bg-lila-deep"}`}>
+              <span className="text-sm font-semibold text-ink-soft">
+                {c.business}
+              </span>
+              <span
+                className={`chip ${closed ? "bg-lila-deep" : c.open ? "bg-sun" : "bg-lila-deep"}`}
+              >
                 {closed ? "Cerrada" : timeLeft(c.closesAt)}
               </span>
             </div>
-            <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">{c.title}</h1>
+            <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
+              {c.title}
+            </h1>
             <p className="mt-3 max-w-2xl text-lg">{c.brief}</p>
           </div>
           <div className="lg:text-right">
-            <p className="text-sm font-semibold text-ink-soft">Recompensa a repartir</p>
+            <p className="text-sm font-semibold text-ink-soft">
+              Recompensa a repartir
+            </p>
             <p className="money text-5xl sm:text-6xl">{money(c.budget)}</p>
-            <p className="mt-1 text-sm text-ink-soft">70 % por vistas, 30 % por pedidos</p>
-            <p className="text-sm text-ink-soft">Cada clip cuenta según cuánto cumple las reglas</p>
+            <p className="mt-1 text-sm text-ink-soft">
+              70 % por vistas, 30 % por pedidos
+            </p>
+            <p className="text-sm text-ink-soft">
+              Cada clip cuenta según cuánto cumple las reglas
+            </p>
           </div>
         </div>
 
@@ -246,7 +311,10 @@ export default function CampaignBoard({ role }: { role: Role }) {
                 <h2 className="text-lg font-bold">Ideas para abrir tu clip</h2>
                 <ul className="mt-2 space-y-2">
                   {c.hooks.map((h, i) => (
-                    <li key={i} className="rounded-xl border-2 border-ink bg-lila px-3 py-2">
+                    <li
+                      key={i}
+                      className="rounded-xl border-2 border-ink bg-lila px-3 py-2"
+                    >
                       «{h}»
                     </li>
                   ))}
@@ -295,9 +363,13 @@ export default function CampaignBoard({ role }: { role: Role }) {
             Participa con tu clip
           </h2>
           <p className="mt-1 text-ink-soft">
-            Sube tu clip a YouTube Shorts o TikTok y pega aquí el enlace. Leemos tus vistas reales al momento.
+            Sube tu clip a YouTube Shorts o TikTok y pega aquí el enlace. Leemos
+            tus vistas reales al momento.
           </p>
-          <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <form
+            onSubmit={submit}
+            className="mt-4 flex flex-col gap-3 sm:flex-row"
+          >
             <label className="sr-only" htmlFor="video-url">
               Enlace de tu clip
             </label>
@@ -311,20 +383,32 @@ export default function CampaignBoard({ role }: { role: Role }) {
               disabled={busy === "submit"}
               required
             />
-            <button className="btn btn-pink shrink-0" disabled={!!busy || !session.name}>
-              {busy === "submit" ? (
-                <>
-                  <span className="spinner" aria-hidden /> Leyendo vistas
-                </>
-              ) : (
-                "Enviar clip"
-              )}
-            </button>
+            {!isSignedIn ? (
+              <SignInFirst
+                label="Inicia sesión para enviar"
+                className="btn btn-pink shrink-0"
+              />
+            ) : (
+              <button
+                className="btn btn-pink shrink-0"
+                disabled={!!busy || !session.name}
+              >
+                {busy === "submit" ? (
+                  <>
+                    <span className="spinner" aria-hidden /> Leyendo vistas
+                  </>
+                ) : (
+                  "Enviar clip"
+                )}
+              </button>
+            )}
           </form>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <span className="chip">YouTube Shorts</span>
             <span className="chip">TikTok</span>
-            <span className="chip border-dashed text-ink-soft">Instagram Reels, próximamente</span>
+            <span className="chip border-dashed text-ink-soft">
+              Instagram Reels, próximamente
+            </span>
           </p>
           {!session.name && session.ready && (
             <p className="mt-3 font-semibold">
@@ -338,7 +422,10 @@ export default function CampaignBoard({ role }: { role: Role }) {
       )}
 
       {myApproved.length > 0 && (
-        <section className="sticker bg-sun p-5 sm:p-7" style={{ background: "#ffd60a" }}>
+        <section
+          className="sticker bg-sun p-5 sm:p-7"
+          style={{ background: "#ffd60a" }}
+        >
           <h2 className="text-2xl font-bold">Tu cupón para esta campaña</h2>
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <span className="money rounded-xl border-2 border-dashed border-ink bg-white px-4 py-2 text-3xl">
@@ -348,12 +435,18 @@ export default function CampaignBoard({ role }: { role: Role }) {
               className="btn btn-small"
               onClick={() => copy(myApproved[0].coupon, myApproved[0].coupon)}
             >
-              {copied === myApproved[0].coupon ? "Cupón copiado" : "Copiar cupón"}
+              {copied === myApproved[0].coupon
+                ? "Cupón copiado"
+                : "Copiar cupón"}
             </button>
           </div>
           <p className="mt-3 max-w-xl">
-            Dilo en tu clip y ponlo en la descripción. Cada pedido que llegue con él sube tu parte del bounty. Vas
-            ganando <strong>{money(myApproved.reduce((n, s) => n + payoutOf(s._id), 0))}</strong>.
+            Dilo en tu clip y ponlo en la descripción. Cada pedido que llegue
+            con él sube tu parte del bounty. Vas ganando{" "}
+            <strong>
+              {money(myApproved.reduce((n, s) => n + payoutOf(s._id), 0))}
+            </strong>
+            .
           </p>
         </section>
       )}
@@ -370,7 +463,10 @@ export default function CampaignBoard({ role }: { role: Role }) {
                 disabled={!!busy || submissions.length === 0}
                 onClick={() =>
                   run("refresh", async () => {
-                    const r = await api<{ updated: number; failed: number }>(`/api/campaigns/${id}/refresh`, {});
+                    const r = await api<{ updated: number; failed: number }>(
+                      `/api/campaigns/${id}/refresh`,
+                      {},
+                    );
                     return r.failed
                       ? `Vistas actualizadas en ${r.updated} clips. ${r.failed} no se pudieron leer; conservan su último conteo.`
                       : "Vistas actualizadas.";
@@ -389,7 +485,12 @@ export default function CampaignBoard({ role }: { role: Role }) {
                 className="btn btn-ink btn-small"
                 disabled={!!busy}
                 onClick={() => {
-                  if (!window.confirm("Al cerrar la campaña el reparto queda fijo y ya no entran más clips. ¿Cerrarla?")) return;
+                  if (
+                    !window.confirm(
+                      "Al cerrar la campaña el reparto queda fijo y ya no entran más clips. ¿Cerrarla?",
+                    )
+                  )
+                    return;
                   run("close", async () => {
                     await api(`/api/campaigns/${id}/close`, {});
                     return "Campaña cerrada. Este es el reparto final.";
@@ -410,7 +511,9 @@ export default function CampaignBoard({ role }: { role: Role }) {
 
         {submissions.length === 0 ? (
           <div className="sticker-flat mt-5 p-6">
-            <p className="text-lg font-semibold">Todavía no hay clips en esta campaña.</p>
+            <p className="text-lg font-semibold">
+              Todavía no hay clips en esta campaña.
+            </p>
             <p className="mt-1 text-ink-soft">
               {role === "negocio"
                 ? "Comparte el enlace de esta campaña con creadores para que participen."
@@ -419,9 +522,13 @@ export default function CampaignBoard({ role }: { role: Role }) {
             {role === "negocio" && (
               <button
                 className="btn btn-small mt-4"
-                onClick={() => copy(`${window.location.origin}/creador/${id}`, "link")}
+                onClick={() =>
+                  copy(`${window.location.origin}/creador/${id}`, "link")
+                }
               >
-                {copied === "link" ? "Enlace copiado" : "Copiar enlace para creadores"}
+                {copied === "link"
+                  ? "Enlace copiado"
+                  : "Copiar enlace para creadores"}
               </button>
             )}
           </div>
@@ -443,9 +550,15 @@ export default function CampaignBoard({ role }: { role: Role }) {
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                       <div className="min-w-0">
                         <p className="font-display text-xl font-bold">
-                          {s.review === "aprobado" && <span className="text-ink-soft">{i + 1}. </span>}
+                          {s.review === "aprobado" && (
+                            <span className="text-ink-soft">{i + 1}. </span>
+                          )}
                           {s.creator}
-                          {mine(s) && <span className="chip ml-2 bg-pink text-white">Tú</span>}
+                          {mine(s) && (
+                            <span className="chip ml-2 bg-pink text-white">
+                              Tú
+                            </span>
+                          )}
                         </p>
                         <p className="truncate text-sm text-ink-soft">
                           {PLATFORM[s.platform].name}: {s.title}
@@ -458,41 +571,58 @@ export default function CampaignBoard({ role }: { role: Role }) {
                       <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-lila">
                         <div
                           className="bar h-full"
-                          style={{ width: `${Math.max(share, pay > 0 ? 3 : 0)}%`, background: PLATFORM[s.platform].color }}
+                          style={{
+                            width: `${Math.max(share, pay > 0 ? 3 : 0)}%`,
+                            background: PLATFORM[s.platform].color,
+                          }}
                         />
                       </div>
                     )}
 
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                       <span className="chip num">{views(s.views)} vistas</span>
-                      {s.review === "aprobado" && (s.checks?.length ?? 0) > 0 && (
-                        <ComplianceChip value={complianceOf(s.checks)} />
-                      )}
+                      {s.review === "aprobado" &&
+                        (s.checks?.length ?? 0) > 0 && (
+                          <ComplianceChip value={complianceOf(s.checks)} />
+                        )}
                       {s.review === "aprobado" && (
                         <>
                           <span className="chip num">
                             {s.orders} {s.orders === 1 ? "pedido" : "pedidos"}
                           </span>
-                          <span className="chip border-dashed">Cupón {s.coupon}</span>
+                          <span className="chip border-dashed">
+                            Cupón {s.coupon}
+                          </span>
                         </>
                       )}
-                      <span className={`chip ${review.tone}`}>{review.label}</span>
-                      {role === "negocio" && !closed && s.review === "aprobado" && (
-                        <button
-                          className="btn btn-sun btn-small"
-                          disabled={!!busy}
-                          onClick={() =>
-                            run(`order-${s._id}`, async () => {
-                              await api(`/api/submissions/${s._id}/order`, {});
-                              return `Pedido registrado con el cupón ${s.coupon}.`;
-                            })
-                          }
-                        >
-                          Registrar pedido
-                        </button>
-                      )}
+                      <span className={`chip ${review.tone}`}>
+                        {review.label}
+                      </span>
+                      {role === "negocio" &&
+                        !closed &&
+                        s.review === "aprobado" && (
+                          <button
+                            className="btn btn-sun btn-small"
+                            disabled={!!busy}
+                            onClick={() =>
+                              run(`order-${s._id}`, async () => {
+                                await api(
+                                  `/api/submissions/${s._id}/order`,
+                                  {},
+                                );
+                                return `Pedido registrado con el cupón ${s.coupon}.`;
+                              })
+                            }
+                          >
+                            Registrar pedido
+                          </button>
+                        )}
                     </div>
-                    {s.reason && <p className="mt-2 text-sm text-ink-soft">SI: {s.reason}</p>}
+                    {s.reason && (
+                      <p className="mt-2 text-sm text-ink-soft">
+                        SI: {s.reason}
+                      </p>
+                    )}
                     <Evidence sub={s} />
                   </div>
                 </li>
@@ -503,12 +633,21 @@ export default function CampaignBoard({ role }: { role: Role }) {
       </section>
 
       {role === "negocio" && closed && (
-        <section className="sticker p-5 sm:p-7" style={{ background: "#1b1033", color: "#fff" }}>
-          <h2 className="text-3xl font-extrabold">La próxima semana ya puede estar lista</h2>
+        <section
+          className="sticker p-5 sm:p-7"
+          style={{ background: "#1b1033", color: "#fff" }}
+        >
+          <h2 className="text-3xl font-extrabold">
+            La próxima semana ya puede estar lista
+          </h2>
           <p className="mt-2 max-w-2xl text-lila-deep">
-            La SI revisa qué clips trajeron más vistas y pedidos, y te propone la siguiente campaña con un ángulo nuevo.
+            La SI revisa qué clips trajeron más vistas y pedidos, y te propone
+            la siguiente campaña con un ángulo nuevo.
           </p>
-          <button className="btn btn-sun mt-5" onClick={() => router.push(`/negocio/nueva?desde=${id}`)}>
+          <button
+            className="btn btn-sun mt-5"
+            onClick={() => router.push(`/negocio/nueva?desde=${id}`)}
+          >
             Generar campaña de la próxima semana
           </button>
         </section>

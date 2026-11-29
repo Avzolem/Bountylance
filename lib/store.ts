@@ -82,6 +82,13 @@ export async function listCampaigns(filter: { business?: string } = {}): Promise
   });
 }
 
+/** Las campañas creadas con una cuenta solo las administra su dueño. Las de ejemplo, cualquiera. */
+export function assertOwner(campaign: Pick<Campaign, "ownerId">, userId: string): void {
+  if (campaign.ownerId && userId !== "demo" && campaign.ownerId !== userId) {
+    throw new UserError("Solo el negocio que publicó esta campaña puede administrarla.", 403);
+  }
+}
+
 export async function getCampaign(id: string): Promise<Campaign> {
   const { campaigns } = await collections();
   const doc = await campaigns.findOne({ _id: oid(id) });
@@ -124,6 +131,7 @@ export async function getCampaignDetail(id: string): Promise<CampaignDetail> {
 }
 
 export async function createCampaign(input: {
+  ownerId?: string;
   business?: unknown;
   product?: unknown;
   draft?: Partial<Record<keyof CampaignDraft, unknown>>;
@@ -158,6 +166,7 @@ export async function createCampaign(input: {
     createdAt: now.toISOString(),
     closesAt: new Date(now.getTime() + days * 86400000).toISOString(),
     status: "abierta" as const,
+    ...(input.ownerId && input.ownerId !== "demo" ? { ownerId: input.ownerId } : {}),
   };
   const { campaigns } = await collections();
   const res = await campaigns.insertOne(doc);
@@ -235,19 +244,21 @@ export async function createSubmission(
   }
 }
 
-export async function addOrder(submissionId: string): Promise<void> {
+export async function addOrder(submissionId: string, userId: string): Promise<void> {
   const { submissions } = await collections();
   const sub = await submissions.findOne({ _id: oid(submissionId) });
   if (!sub) throw new UserError("No encontramos ese clip.", 404);
   const campaign = await getCampaign(String(sub.campaignId));
+  assertOwner(campaign, userId);
   if (campaign.status === "cerrada") throw new UserError("La campaña ya cerró.");
   if (sub.review !== "aprobado") throw new UserError("Solo los clips aprobados pueden registrar pedidos.");
   await submissions.updateOne({ _id: sub._id }, { $inc: { orders: 1 } });
 }
 
 /** Vuelve a leer las vistas de cada video. Devuelve cuántos no se pudieron leer. */
-export async function refreshViews(campaignId: string): Promise<{ updated: number; failed: number }> {
+export async function refreshViews(campaignId: string, userId: string): Promise<{ updated: number; failed: number }> {
   const campaign = await getCampaign(campaignId);
+  assertOwner(campaign, userId);
   if (campaign.status === "cerrada") throw new UserError("La campaña ya cerró.");
   return refreshAll(campaignId);
 }
@@ -268,8 +279,9 @@ async function refreshAll(campaignId: string) {
   return { updated: results.length - failed, failed };
 }
 
-export async function closeCampaign(campaignId: string): Promise<CampaignDetail> {
+export async function closeCampaign(campaignId: string, userId: string): Promise<CampaignDetail> {
   const campaign = await getCampaign(campaignId);
+  assertOwner(campaign, userId);
   if (campaign.status === "cerrada") throw new UserError("La campaña ya cerró.");
   await refreshAll(campaignId);
   const subs = await listSubmissions(campaignId);
